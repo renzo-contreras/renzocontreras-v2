@@ -26,6 +26,8 @@
       --nav-h: 73px;          /* Figma: 16 + 49 + 8 */
       --card-top: 104px;
       --gutter: 2.604vw;      /* Figma: 50px of 1920 */
+      --ring: 12px;           /* white frame that carries the rough edge */
+      --inset: 6px;           /* card sits under the frame */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -78,9 +80,7 @@
       position: relative;
       margin: var(--card-top) var(--gutter) 0;
       height: clamp(520px, calc(100vh - var(--card-top) - 48px), 1019px);
-      border: 8px solid var(--white);
       border-radius: 30px;
-      background: var(--card);
       color: var(--white);
       display: flex;
       flex-direction: column;
@@ -93,9 +93,10 @@
     /* Animated film grain: an SVG noise tile, jittered in steps */
     .hero__grain {
       position: absolute;
-      inset: 0;
+      inset: var(--inset);
       overflow: hidden;
-      border-radius: 22px;
+      border-radius: 28px;
+      background: var(--card);
       pointer-events: none;
       z-index: 0;
     }
@@ -124,6 +125,17 @@
       100% { transform: translate(0, 0); }
     }
 
+    /* Rough, torn edge: a white frame pushed around by SVG turbulence */
+    .hero__ring {
+      position: absolute;
+      inset: 0;
+      border: var(--ring) solid var(--white);
+      border-radius: 30px;
+      pointer-events: none;
+      z-index: 1;
+      filter: url(#rough-edge);
+    }
+
     .hero__logo {
       position: relative;
       z-index: 1;
@@ -147,7 +159,7 @@
       z-index: 2;
       left: 10.26vw;               /* (247 - 50) / 1920 */
       width: 78.8vw;               /* 1513 / 1920 */
-      bottom: calc(-5px - 0.1vw);  /* past the 8px border, so letters bleed off the card */
+      bottom: calc(7px - 0.1vw);   /* letters bleed off the card edge */
       line-height: 0;
       font-weight: 300;
     }
@@ -192,6 +204,8 @@
         --nav-h: 64px;
         --card-top: 72px;
         --gutter: 12px;
+        --ring: 9px;
+        --inset: 4px;
       }
 
       .nav { padding: 8px 24px; justify-content: flex-end; font-size: 24px; }
@@ -201,23 +215,30 @@
       .hero {
         height: 541px;
         min-height: 0;
-        border-width: 6px;
         border-radius: 22px;
         align-items: flex-start;
         justify-content: flex-start;
         padding: 90px 20px 0;
         text-align: left;
       }
-      .hero__grain { border-radius: 16px; }
+      .hero__grain { border-radius: 20px; }
+      .hero__ring { border-radius: 22px; }
       .hero__logo { width: 57px; height: 55px; margin-bottom: 60px; }
       .hero__tagline { font-size: 22px; line-height: 1.2; width: 100%; white-space: nowrap; }
 
-      .hero__title { left: 10px; width: calc(100% - 20px); bottom: calc(-6px - 0.3vw); }
+      .hero__title { left: 18px; width: calc(100% - 36px); bottom: calc(7px - 0.3vw); }
       .hero__title-text { font-size: 8.4vw; white-space: nowrap; }
     }
   </style>
 </head>
 <body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="rough-edge" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
 
   <header class="nav">
     <a href="#">Home</a>
@@ -238,6 +259,7 @@
   <main>
     <section class="hero">
       <div class="hero__grain" aria-hidden="true"></div>
+      <div class="hero__ring" aria-hidden="true"></div>
       <img class="hero__logo" src="assets/rc-logo.svg" alt="RC logo">
       <p class="hero__tagline">Chilean mixed-media artist<br>based in Denver, Colorado</p>
       <h1 class="hero__title" id="heroTitle">
