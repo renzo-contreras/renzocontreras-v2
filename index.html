@@ -149,7 +149,7 @@
       z-index: 2;
       left: 10.26vw;               /* (247 - 50) / 1920 */
       width: 78.8vw;               /* 1513 / 1920 */
-      bottom: -0.208vw;            /* sits 4px past the card edge */
+      bottom: calc(-8px - 0.4vw);  /* past the 8px border, so letters bleed off the card */
       line-height: 0;
       font-weight: 300;
     }
@@ -214,7 +214,7 @@
       .hero__logo { width: 57px; height: 55px; margin-bottom: 60px; }
       .hero__tagline { font-size: 22px; line-height: 1.2; width: 100%; white-space: nowrap; }
 
-      .hero__title { left: 4vw; width: 92vw; bottom: -0.6vw; }
+      .hero__title { left: 10px; width: calc(100% - 20px); bottom: calc(-6px - 0.3vw); }
       .hero__title-text { font-size: 8.4vw; white-space: nowrap; }
     }
   </style>
