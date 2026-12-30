@@ -6,17 +6,26 @@
   <title>Renzo Contreras</title>
   <meta name="description" content="Renzo Contreras, Chilean mixed-media artist based in Denver, Colorado.">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Syne+Tactile&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/basteleur-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <style>
+    /* Basteleur Moonlight (Velvetyne, OFL), self-hosted */
+    @font-face {
+      font-family: "Basteleur";
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+      src: url("assets/fonts/basteleur-latin-300-normal.woff2") format("woff2");
+    }
+
     :root {
       --white: #ffffff;
       --black: #000000;
-      --font-display: "Syne Tactile", cursive;
-      --font-serif: "Instrument Serif", serif;
-      --nav-h: 64px;
+      --card: #161616;
+      --font: "Basteleur", Georgia, serif;
+      --nav-h: 73px;          /* Figma: 16 + 49 + 8 */
+      --card-top: 104px;
+      --gutter: 2.604vw;      /* Figma: 50px of 1920 */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,29 +33,36 @@
     body {
       background: var(--white);
       color: var(--black);
-      font-family: var(--font-serif);
+      font-family: var(--font);
+      font-weight: 300;
+      letter-spacing: -0.03em;
       min-height: 100vh;
     }
 
     a { color: inherit; text-decoration: none; }
 
-    /* NAV (desktop) */
+    /* NAV: glass container */
     .nav {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 10;
       height: var(--nav-h);
-      background: var(--white);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      padding: 0 clamp(24px, 6.5vw, 126px);
-      font-family: var(--font-display);
-      font-size: 30px;
+      padding: 16px 4.427vw 8px;   /* Figma: 85px of 1920 */
+      font-size: clamp(18px, 1.354vw, 26px);
       line-height: 49px;
+      white-space: nowrap;
+
+      background: rgba(255, 255, 255, 0.55);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      backdrop-filter: blur(18px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
     }
-    .nav__group { display: flex; gap: clamp(48px, 12vw, 230px); }
-    .nav__group--right { gap: clamp(48px, 10vw, 240px); }
     .nav a:hover { text-decoration: underline; }
 
     .nav__menu-btn {
@@ -54,58 +70,104 @@
       background: none;
       border: 0;
       font: inherit;
+      letter-spacing: inherit;
       color: inherit;
       cursor: pointer;
     }
 
-    /* HERO */
+    /* HERO CARD */
     .hero {
       position: relative;
-      overflow: hidden;
-      height: calc(100vh - var(--nav-h));
-      min-height: 560px;
-      max-height: 1018px;
+      margin: var(--card-top) var(--gutter) 0;
+      height: clamp(520px, calc(100vh - var(--card-top) - 48px), 1019px);
+      border: 8px solid var(--white);
+      border-radius: 30px;
+      background: var(--card);
       color: var(--white);
-      /* Fallback tones until the real image is added in assets/ */
-      background-color: #7a7f93;
-      background-image:
-        url("assets/hero-desktop.jpg"),
-        linear-gradient(120deg, #6b5b4d 0%, #8a8f9c 45%, #a7aed6 100%);
-      background-size: cover;
-      background-position: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-bottom: 110px;
       text-align: center;
+      isolation: isolate;
+    }
+
+    /* Animated film grain: an SVG noise tile, jittered in steps */
+    .hero__grain {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero__grain::before {
+      content: "";
+      position: absolute;
+      inset: -100%;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      background-size: 240px 240px;
+      opacity: 0.22;
+      mix-blend-mode: screen;
+      animation: grain 0.9s steps(1) infinite;
+      will-change: transform;
+    }
+    @keyframes grain {
+      0%   { transform: translate(0, 0); }
+      10%  { transform: translate(-5%, -8%); }
+      20%  { transform: translate(-12%, 5%); }
+      30%  { transform: translate(7%, -14%); }
+      40%  { transform: translate(-6%, 15%); }
+      50%  { transform: translate(-14%, 7%); }
+      60%  { transform: translate(14%, 0); }
+      70%  { transform: translate(0, 12%); }
+      80%  { transform: translate(3%, 14%); }
+      90%  { transform: translate(-8%, 5%); }
+      100% { transform: translate(0, 0); }
     }
 
     .hero__logo {
+      position: relative;
+      z-index: 1;
       width: 87px;
       height: 83px;
       display: block;
-      margin-bottom: 100px;
+      margin-bottom: 40px;
     }
 
     .hero__tagline {
-      font-family: var(--font-serif);
-      font-weight: 400;
-      font-size: 44px;
-      line-height: 49px;
+      position: relative;
+      z-index: 1;
+      font-size: clamp(24px, 1.823vw, 35px);
+      line-height: 1.4;
+      width: min(603px, 90%);
     }
 
+    /* Name: Figma exports this as an SVG; text fallback until it is added */
     .hero__title {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -0.17em;
-      font-family: var(--font-display);
-      font-weight: 400;
-      font-size: 10vw;
+      z-index: 2;
+      left: 10.26vw;               /* (247 - 50) / 1920 */
+      width: 78.8vw;               /* 1513 / 1920 */
+      bottom: -0.208vw;            /* sits 4px past the card edge */
+      line-height: 0;
+      font-weight: 300;
+    }
+    .hero__title img { display: block; width: 100%; height: auto; }
+    .hero__title-text {
+      display: none;
+      font-size: 7vw;
       line-height: 1;
-      white-space: nowrap;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
       text-align: center;
+      transform: translateY(0.12em);
+    }
+    .hero__title.is-fallback img { display: none; }
+    .hero__title.is-fallback .hero__title-text { display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero__grain::before { animation: none; }
     }
 
     /* MOBILE MENU OVERLAY */
@@ -113,12 +175,13 @@
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: var(--white);
+      background: rgba(255, 255, 255, 0.85);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
       display: none;
       flex-direction: column;
       align-items: flex-end;
-      padding: 50px 24px;
-      font-family: var(--font-display);
+      padding: 24px;
       font-size: 30px;
       line-height: 49px;
       gap: 8px;
@@ -127,57 +190,42 @@
 
     /* MOBILE */
     @media (max-width: 768px) {
-      :root { --nav-h: 104px; }
-
-      .nav {
-        align-items: flex-end;
-        justify-content: flex-end;
-        padding: 0 24px 4px;
+      :root {
+        --nav-h: 64px;
+        --card-top: 72px;
+        --gutter: 12px;
       }
-      .nav__group { display: none; }
-      .nav__menu-btn { display: block; font-size: 30px; line-height: 49px; }
+
+      .nav { padding: 8px 24px; justify-content: flex-end; font-size: 24px; }
+      .nav > a { display: none; }
+      .nav__menu-btn { display: block; line-height: 49px; }
 
       .hero {
         height: 541px;
         min-height: 0;
-        background-image:
-          url("assets/hero-mobile.jpg"),
-          linear-gradient(160deg, #8a8f9c 0%, #6b5b4d 60%, #a7aed6 100%);
+        border-width: 6px;
+        border-radius: 22px;
         align-items: flex-start;
         justify-content: flex-start;
-        padding: 98px 16px 0;
+        padding: 90px 20px 0;
         text-align: left;
       }
+      .hero__grain { border-radius: 16px; }
+      .hero__logo { width: 57px; height: 55px; margin-bottom: 60px; }
+      .hero__tagline { font-size: 22px; line-height: 1.2; width: 100%; white-space: nowrap; }
 
-      .hero__logo {
-        width: 57px;
-        height: 55px;
-        margin-bottom: 91px;
-      }
-
-      .hero__tagline {
-        font-size: 28px;
-        line-height: 30px;
-      }
-
-      .hero__title {
-        font-size: 15.3vw;
-        bottom: -0.18em;
-      }
+      .hero__title { left: 4vw; width: 92vw; bottom: -0.6vw; }
+      .hero__title-text { font-size: 8.4vw; white-space: nowrap; }
     }
   </style>
 </head>
 <body>
 
   <header class="nav">
-    <nav class="nav__group" aria-label="Primary left">
-      <a href="#">Home</a>
-      <a href="#work">Work</a>
-    </nav>
-    <nav class="nav__group nav__group--right" aria-label="Primary right">
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-    </nav>
+    <a href="#">Home</a>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
     <button class="nav__menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
   </header>
 
@@ -191,9 +239,13 @@
 
   <main>
     <section class="hero">
+      <div class="hero__grain" aria-hidden="true"></div>
       <img class="hero__logo" src="assets/rc-logo.svg" alt="RC logo">
       <p class="hero__tagline">Chilean mixed-media artist<br>based in Denver, Colorado</p>
-      <h1 class="hero__title">Renzo Contreras</h1>
+      <h1 class="hero__title" id="heroTitle">
+        <img src="assets/renzo-contreras-title.svg" alt="Renzo Contreras">
+        <span class="hero__title-text" aria-hidden="true">Renzo Contreras</span>
+      </h1>
     </section>
   </main>
 
@@ -213,6 +265,13 @@
       menu.addEventListener('click', function (e) {
         if (e.target.tagName === 'A') setOpen(false);
       });
+
+      // Show the text fallback if the title SVG is missing
+      var title = document.getElementById('heroTitle');
+      var img = title.querySelector('img');
+      function fallback() { title.classList.add('is-fallback'); }
+      img.addEventListener('error', fallback);
+      if (img.complete && img.naturalWidth === 0) fallback();
     })();
   </script>
 </body>
