@@ -49,7 +49,9 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 2 * var(--gutter));   /* same width as the card */
+      --p: 0;                                   /* scroll progress, 0 to 1 (set by script) */
+      --narrow: max(40vw, 440px);
+      width: calc((100% - 2 * var(--gutter)) * (1 - var(--p)) + var(--narrow) * var(--p));
       z-index: 10;
       height: 64px;
       display: flex;
@@ -64,11 +66,7 @@
       background: rgba(255, 255, 255, 0.55);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       backdrop-filter: blur(18px) saturate(180%);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* On scroll the pill closes in to 40% of the screen; links come closer */
-    .nav.is-scrolled { width: max(40vw, 440px); }
     .nav a:hover { text-decoration: underline; }
     .nav a, .nav__menu-btn, .menu a { filter: url(#printed-ink-fine); }
 
@@ -143,6 +141,13 @@
       filter: url(#rough-edge);
     }
 
+    .temp-block {
+      margin: 24px var(--gutter) 60px;
+      height: 90vh;
+      border-radius: 30px;
+      background: var(--card);
+    }
+
     .hero__logo {
       position: relative;
       z-index: 1;
@@ -185,7 +190,6 @@
     .hero__title.is-fallback .hero__title-text { display: block; }
 
     @media (prefers-reduced-motion: reduce) {
-      .nav { transition: none; }
       .hero__grain::before { animation: none; }
     }
 
@@ -218,7 +222,8 @@
       }
 
       .nav { padding: 0 24px; justify-content: flex-end; font-size: 24px; height: 56px; }
-      .nav.is-scrolled { width: max(40vw, 150px); justify-content: center; padding: 0; }
+      .nav { --narrow: max(40vw, 150px); }
+      .nav.is-narrow { justify-content: center; padding: 0; }
       .nav > a { display: none; }
       .nav__menu-btn { display: block; line-height: 49px; }
 
@@ -288,6 +293,9 @@
         <span class="hero__title-text" aria-hidden="true">Renzo Contreras</span>
       </h1>
     </section>
+
+    <!-- TEMP: placeholder block so the menu can be tested while scrolling. Delete this section when real content exists. -->
+    <section class="temp-block" aria-hidden="true"></section>
   </main>
 
   <script>
@@ -309,9 +317,18 @@
 
       // Menu pill narrows once the page is scrolled
       var nav = document.querySelector('.nav');
-      function onScroll() { nav.classList.toggle('is-scrolled', window.scrollY > 24); }
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+      var RANGE = 320;   // px of scrolling it takes to reach the narrow width
+      var ticking = false;
+      function update() {
+        var p = Math.min(Math.max(window.scrollY / RANGE, 0), 1);
+        nav.style.setProperty('--p', p.toFixed(3));
+        nav.classList.toggle('is-narrow', p > 0.6);
+        ticking = false;
+      }
+      window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+      update();
 
       // Show the text fallback if the title SVG is missing
       var title = document.getElementById('heroTitle');
