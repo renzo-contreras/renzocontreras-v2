@@ -63,7 +63,7 @@
       --p: 0;                                   /* scroll progress, 0 to 1 (set by script) */
       --narrow: max(40vw, 440px);
       width: calc((100% - 2 * var(--gutter)) * (1 - var(--p)) + var(--narrow) * var(--p));
-      z-index: 10;
+      z-index: 13;
       height: 64px;
       display: flex;
       align-items: center;
@@ -356,7 +356,7 @@
       position: fixed;
       left: 0;
       top: 0;
-      z-index: 12;
+      z-index: 14;
       display: block;
       pointer-events: none;
       transform-origin: center;
@@ -507,7 +507,7 @@
       }
       /* Logo rides the page natively (sticky), so it cannot trail the scroll */
       body { position: relative; }
-      .logo-rail { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; overflow: visible; }
+      .logo-rail { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 14; overflow: visible; }
       .site-logo { position: sticky; top: calc(16px + 28px - 27.5px); left: auto; transform-origin: left center; }
       .nav__menu-btn { display: block; }
 
