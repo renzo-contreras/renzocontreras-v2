@@ -240,10 +240,10 @@
       <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <!-- Printed ink: fine, frozen noise nudges the edges of the lettering.
-         Small type: baseFrequency 0.3, scale 1.4. Larger type (used here): 0.12, scale 3.5 -->
+         Small type: baseFrequency 0.3, scale 1.4. Larger type (used here): 0.2, scale 1.8 -->
     <filter id="printed-ink" x="-2%" y="-2%" width="104%" height="104%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="4" result="ink"/>
-      <feDisplacementMap in="SourceGraphic" in2="ink" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="2" seed="4" result="ink"/>
+      <feDisplacementMap in="SourceGraphic" in2="ink" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </svg>
 
