@@ -62,10 +62,18 @@
       font-size: clamp(18px, 1.354vw, 26px);
       line-height: 49px;
       white-space: nowrap;
-
+    }
+    /* Glass shape lives on its own layer, so only the edge gets roughened and the text stays crisp */
+    .nav::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 999px;
       background: rgba(255, 255, 255, 0.55);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       backdrop-filter: blur(18px) saturate(180%);
+      filter: url(#rough-edge-nav);
     }
     .nav a:hover { text-decoration: underline; }
     .nav a, .nav__menu-btn, .menu a { filter: url(#printed-ink-fine); }
@@ -269,6 +277,11 @@
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="rough-edge" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Same rough edge as the card, with extra room because the pill is thin -->
+    <filter id="rough-edge-nav" x="-5%" y="-50%" width="110%" height="200%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
       <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
