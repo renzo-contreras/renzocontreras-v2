@@ -98,13 +98,33 @@
 
     .nav__menu-btn {
       display: none;
+      position: relative;
+      width: 40px;
+      height: 40px;
+      margin-right: -8px;
       background: none;
       border: 0;
-      font: inherit;
-      letter-spacing: inherit;
       color: inherit;
       cursor: pointer;
     }
+    .nav__menu-btn span {
+      position: absolute;
+      left: 8px;
+      width: 24px;
+      height: 1.5px;
+      background: currentColor;
+      border-radius: 1px;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav__menu-btn span:nth-child(1) { top: 15px; }
+    .nav__menu-btn span:nth-child(2) { top: 24px; }
+    html.menu-open .nav__menu-btn span:nth-child(1) { transform: translateY(4.5px) rotate(45deg); }
+    html.menu-open .nav__menu-btn span:nth-child(2) { transform: translateY(-4.5px) rotate(-45deg); }
+
+    /* while the menu is open the nav button sits above the overlay and the pill fades away */
+    html.menu-open .nav { z-index: 21; color: #1a1a1a; }
+    .nav::before { transition: opacity 0.4s ease; }
+    html.menu-open .nav::before { opacity: 0; }
 
     /* HERO CARD */
     .hero {
@@ -248,9 +268,9 @@
       display: flex;
       flex-direction: column;
       padding: 16px 32px 32px;
-      background: #fff;
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      backdrop-filter: blur(32px) saturate(160%);
       color: #1a1a1a;
       visibility: hidden;
       opacity: 0;
@@ -264,7 +284,7 @@
 
     .menu__bar {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1fr;
       align-items: center;
       height: 56px;
     }
@@ -327,7 +347,7 @@
       .nav { padding: 0 24px; justify-content: flex-end; font-size: 18px; height: 56px; }
       .nav { --narrow: calc(100% - 2 * var(--gutter)); }   /* mobile pill keeps its width so Menu and the logo stay put */
       .nav > a { display: none; }
-      .nav__menu-btn { display: block; line-height: 49px; }
+      .nav__menu-btn { display: block; }
 
       .hero {
         height: 541px;
@@ -380,15 +400,12 @@
     <span class="nav__spacer" aria-hidden="true"></span>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
-    <button class="nav__menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <button class="nav__menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span></button>
   </header>
 
   <div class="menu" id="menu" aria-hidden="true">
     <div class="menu__bar">
       <img class="menu__logo" src="assets/rc-logo.svg" alt="">
-      <button class="menu__close" id="menuClose" aria-label="Close menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg>
-      </button>
     </div>
     <nav class="menu__links" aria-label="Menu">
       <a href="#" class="is-current">Home</a>
@@ -428,17 +445,16 @@
     (function () {
       var menu = document.getElementById('menu');
       var openBtn = document.getElementById('menuBtn');
-      var closeBtn = document.getElementById('menuClose');
 
       function setOpen(open) {
         menu.classList.toggle('is-open', open);
+        document.documentElement.classList.toggle('menu-open', open);
         menu.setAttribute('aria-hidden', String(!open));
         openBtn.setAttribute('aria-expanded', String(open));
         document.body.style.overflow = open ? 'hidden' : '';
       }
 
-      openBtn.addEventListener('click', function () { setOpen(true); });
-      closeBtn.addEventListener('click', function () { setOpen(false); });
+      openBtn.addEventListener('click', function () { setOpen(!menu.classList.contains('is-open')); });
       menu.addEventListener('click', function (e) {
         if (e.target.closest('.menu__links a')) setOpen(false);
       });
