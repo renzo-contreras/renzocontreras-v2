@@ -785,41 +785,49 @@
           var g = document.querySelector('.hero').getBoundingClientRect();
           var introDisp = document.getElementById('introDisp');
           var W = innerWidth, H = innerHeight, D = 1300, t0 = performance.now();
-          // nav, tagline and title ride the same progress value as the logo and the shrinking screen,
-          // so all of them arrive at exactly the same moment
+          // [element, rise in px, start, end] in ms: nav and tagline land with the logo, the title lands last
+          var TITLE_END = D + 450;
           var rise = [
-            [document.querySelector('.nav'), -28, false],
-            [document.querySelector('.hero__tagline'), 28, true],
-            [document.querySelector('.hero__title'), 60, true]
+            [document.querySelector('.nav'), -28, 0, D],
+            [document.querySelector('.hero__tagline'), 28, 0.28 * D, D],
+            [document.querySelector('.hero__title'), 60, 0.5 * D, TITLE_END]
           ];
+          var mainDone = false;
           root.classList.add('intro-run');
           function frame(now) {
-            var t = clamp01((now - t0) / D), e = ease(t);
-            window.__introK = e;
-            // ease the torn edge down to nothing over the first part of the shrink
-            if (boil) {
-              var amp = BOIL * (1 - clamp01(t / 0.7));
-              disp.setAttribute('scale', amp.toFixed(2));
-              if (amp <= 0) { clearInterval(boil); boil = null; root.classList.remove('intro-hold'); }
+            var el = now - t0, t = clamp01(el / D), e = ease(t);
+            if (!mainDone) {
+              window.__introK = e;
+              // ease the torn edge down to nothing over the first part of the shrink
+              if (boil) {
+                var amp = BOIL * (1 - clamp01(t / 0.7));
+                disp.setAttribute('scale', amp.toFixed(2));
+                if (amp <= 0) { clearInterval(boil); boil = null; root.classList.remove('intro-hold'); }
+              }
+              loader.style.inset = (g.top * e).toFixed(1) + 'px ' + ((W - g.right) * e).toFixed(1) + 'px ' + ((H - g.bottom) * e).toFixed(1) + 'px ' + (g.left * e).toFixed(1) + 'px';
+              loader.style.setProperty('--e', e.toFixed(4));
+              introDisp.setAttribute('scale', (5 * e).toFixed(2));
+              update();
+              root.classList.remove('intro-hide');
             }
-            loader.style.inset = (g.top * e).toFixed(1) + 'px ' + ((W - g.right) * e).toFixed(1) + 'px ' + ((H - g.bottom) * e).toFixed(1) + 'px ' + (g.left * e).toFixed(1) + 'px';
-            loader.style.setProperty('--e', e.toFixed(4));
-            introDisp.setAttribute('scale', (5 * e).toFixed(2));
-            update();
-            root.classList.remove('intro-hide');
-            var eLate = ease(clamp01((t - 0.28) / 0.72));   // tagline and title start later but still land with the logo
             for (var q = 0; q < rise.length; q++) {
-              var ee = rise[q][2] ? eLate : e;
-              rise[q][0].style.opacity = ee.toFixed(3);
-              rise[q][0].style.translate = '0 ' + (rise[q][1] * (1 - ee)).toFixed(1) + 'px';
+              var r = rise[q], ee = ease(clamp01((el - r[2]) / (r[3] - r[2])));
+              r[0].style.opacity = ee.toFixed(3);
+              r[0].style.translate = '0 ' + (r[1] * (1 - ee)).toFixed(1) + 'px';
             }
-            if (t < 1) { requestAnimationFrame(frame); return; }
-            window.__introK = 1;
-            for (var q2 = 0; q2 < rise.length; q2++) { rise[q2][0].style.opacity = ''; rise[q2][0].style.translate = ''; }
-            root.classList.remove('is-loading', 'intro-run');
-            if (boil) { clearInterval(boil); root.classList.remove('intro-hold'); }
-            loader.remove();
-            request();
+            if (t >= 1 && !mainDone) {
+              mainDone = true;
+              window.__introK = 1;
+              rise[0][0].style.opacity = rise[0][0].style.translate = '';
+              rise[1][0].style.opacity = rise[1][0].style.translate = '';
+              root.classList.remove('is-loading');
+              if (boil) { clearInterval(boil); root.classList.remove('intro-hold'); }
+              loader.remove();
+              request();
+            }
+            if (el < TITLE_END) { requestAnimationFrame(frame); return; }
+            rise[2][0].style.opacity = rise[2][0].style.translate = '';
+            root.classList.remove('intro-run');
           }
           requestAnimationFrame(frame);
         }
