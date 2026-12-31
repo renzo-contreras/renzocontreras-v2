@@ -18,6 +18,15 @@
       src: url("assets/fonts/basteleur-latin-300-normal.woff2") format("woff2");
     }
 
+    /* 0 = light menu (over white), 1 = dark menu (over a dark card). Animated, so the switch is a soft fade. */
+    @property --theme {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+    html { --theme: 0; transition: --theme 0.5s ease; }
+    html.nav-dark { --theme: 1; }
+
     :root {
       --white: #ffffff;
       --black: #000000;
@@ -62,6 +71,7 @@
       font-size: clamp(18px, 1.354vw, 26px);
       line-height: 49px;
       white-space: nowrap;
+      color: rgb(calc(255 * var(--theme)) calc(255 * var(--theme)) calc(255 * var(--theme)));
     }
     /* Glass shape lives on its own layer, so only the edge gets roughened and the text stays crisp */
     .nav::before {
@@ -70,7 +80,7 @@
       inset: 0;
       z-index: -1;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.55);
+      background: rgb(calc(255 - 215 * var(--theme)) calc(255 - 215 * var(--theme)) calc(255 - 215 * var(--theme)) / calc(0.55 + 0.1 * var(--theme)));
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       backdrop-filter: blur(18px) saturate(180%);
       filter: url(#rough-edge-nav);
@@ -184,6 +194,8 @@
       transform-origin: center;
       will-change: transform, filter;
       opacity: 0;
+      /* --c: how far it has travelled toward the pill. Docked it is black on a light menu, white on a dark one. */
+      filter: invert(calc(var(--c, 0) * (1 - var(--theme))));
     }
 
     /* Gap that opens in the middle of the pill for the docked logo */
@@ -366,6 +378,7 @@
       var slot = document.getElementById('logoSlot');
       var spacer = document.querySelector('.nav__spacer');
       var mobile = window.matchMedia('(max-width: 768px)');
+      var darkEls = document.querySelectorAll('.hero, .temp-block');
       var ticking = false;
 
       function clamp01(v) { return Math.min(Math.max(v, 0), 1); }
@@ -409,7 +422,16 @@
         logo.style.width = s.width + 'px';
         logo.style.height = s.height + 'px';
         logo.style.transform = 'translate(' + (x - s.width / 2) + 'px,' + (y - s.height / 2) + 'px) scale(' + sc.toFixed(3) + ')';
-        logo.style.filter = 'invert(' + ink.toFixed(3) + ')';
+        logo.style.setProperty('--c', ink.toFixed(3));
+
+        // Menu colors follow what is behind it
+        var cy = n.top + n.height / 2;
+        var dark = false;
+        for (var i = 0; i < darkEls.length; i++) {
+          var r = darkEls[i].getBoundingClientRect();
+          if (r.top <= cy && r.bottom >= cy) { dark = true; break; }
+        }
+        document.documentElement.classList.toggle('nav-dark', dark);
         logo.style.opacity = '1';
       }
       function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
