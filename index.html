@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="is-loading" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -186,6 +186,23 @@
       z-index: 1;
       filter: url(#rough-edge);
     }
+
+    /* LOADER: dark screen with the logo, then it shrinks into the cover card */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 11;
+      pointer-events: none;
+      background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='0.07'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        var(--card);
+    }
+    .loader { transition: opacity 0.35s ease; }
+    .nav, .hero__tagline, .hero__title { transition: opacity 0.7s ease; }
+    html.is-loading .nav,
+    html.is-loading .hero__tagline,
+    html.is-loading .hero__title { opacity: 0; transition: none; }
+    html.is-loading, html.is-loading body { overflow: hidden; }
 
     /* INTRO */
     .intro {
@@ -475,8 +492,10 @@
       .hero__title-text { font-size: 8.4vw; white-space: nowrap; }
     }
   </style>
+  <noscript><style>.loader{display:none}html.is-loading,html.is-loading body{overflow:auto}html.is-loading .nav,html.is-loading .hero__tagline,html.is-loading .hero__title{opacity:1}</style></noscript>
 </head>
 <body>
+  <div class="loader" id="loader" aria-hidden="true"></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="rough-edge" x="-2%" y="-2%" width="104%" height="104%">
@@ -615,6 +634,7 @@
       function smooth(t) { return t * t * (3 - 2 * t); }
       function lerp(a, b, t) { return a + (b - a) * t; }
 
+      var INTRO_SCALE = 2.6;
       var lastW = 0, lastH = 0, lastL = null, lastT = 0, lastDark = null;
 
       function update() {
@@ -663,7 +683,16 @@
             logo.style.marginTop = top + 'px';
             lastW = s.width; lastH = s.height; lastL = left; lastT = top;
           }
-          logo.style.transform = 'scale(' + sc.toFixed(3) + ')';
+          var k = window.__introK == null ? 1 : window.__introK;
+          if (k < 1) {
+            var scI = lerp(INTRO_SCALE, sc, k);
+            var ownCx = left + scI * s.width / 2;
+            var cxI = lerp(innerWidth / 2, ownCx, k);
+            var cyI = lerp(innerHeight / 2, s.top + s.height / 2, k);
+            logo.style.transform = 'translate(' + (cxI - ownCx).toFixed(2) + 'px,' + (cyI - (s.top + s.height / 2)).toFixed(2) + 'px) scale(' + scI.toFixed(3) + ')';
+          } else {
+            logo.style.transform = 'scale(' + sc.toFixed(3) + ')';
+          }
         } else {
           if (s.width !== lastW || s.height !== lastH || lastL !== null) {
             logo.style.width = s.width + 'px';
@@ -671,6 +700,8 @@
             logo.style.marginLeft = logo.style.marginTop = '';
             lastW = s.width; lastH = s.height; lastL = null;
           }
+          var kd = window.__introK == null ? 1 : window.__introK;
+          if (kd < 1) { x = lerp(innerWidth / 2, x, kd); y = lerp(innerHeight / 2, y, kd); sc = lerp(INTRO_SCALE, sc, kd); }
           logo.style.transform = 'translate3d(' + (x - s.width / 2).toFixed(2) + 'px,' + (y - s.height / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(3) + ')';
         }
         logo.style.setProperty('--c', ink.toFixed(3));
@@ -678,6 +709,47 @@
         if (dark !== lastDark) { document.documentElement.classList.toggle('nav-dark', dark); lastDark = dark; }
         logo.style.opacity = '1';
       }
+      // ---- Opening: dark screen + centred logo, then the screen shrinks into the cover card ----
+      (function () {
+        var root = document.documentElement, loader = document.getElementById('loader');
+        var running = false;
+        function finishNow() {
+          window.__introK = 1;
+          root.classList.remove('is-loading');
+          if (loader) loader.remove();
+          request();
+        }
+        if (!loader || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finishNow(); return; }
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+        window.__introK = 0;
+        var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r); });
+        var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        var hold = new Promise(function (r) { setTimeout(r, 900); });
+        Promise.all([loaded, fonts, hold]).then(run);
+        setTimeout(run, 6000);   // safety net
+        function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+        function run() {
+          if (running) return;
+          running = true;
+          var g = document.querySelector('.hero__grain').getBoundingClientRect();
+          var W = innerWidth, H = innerHeight, D = 1300, t0 = performance.now(), shown = false;
+          function frame(now) {
+            var t = clamp01((now - t0) / D), e = ease(t);
+            window.__introK = e;
+            loader.style.clipPath = 'inset(' + (g.top * e).toFixed(1) + 'px ' + ((W - g.right) * e).toFixed(1) + 'px ' + ((H - g.bottom) * e).toFixed(1) + 'px ' + (g.left * e).toFixed(1) + 'px round ' + (28 * e).toFixed(1) + 'px)';
+            update();
+            if (!shown && t > 0.7) { shown = true; root.classList.remove('is-loading'); }
+            if (t < 1) { requestAnimationFrame(frame); return; }
+            window.__introK = 1;
+            loader.style.opacity = '0';
+            setTimeout(function () { loader.remove(); }, 400);
+            request();
+          }
+          requestAnimationFrame(frame);
+        }
+      })();
+
       function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
       window.addEventListener('scroll', request, { passive: true });
       window.addEventListener('resize', request);
