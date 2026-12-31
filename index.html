@@ -507,8 +507,8 @@
     </filter>
     <!-- Same rough edge as the card, with extra room because the pill is thin -->
     <filter id="boil" x="-15%" y="-15%" width="130%" height="130%">
-      <feTurbulence id="boilNoise" type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="1" result="warp"/>
-      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+      <feTurbulence id="boilNoise" type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="1" result="warp"/>
+      <feDisplacementMap id="boilDisp" in="SourceGraphic" in2="warp" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <filter id="rough-edge-nav" x="-5%" y="-50%" width="110%" height="200%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
@@ -732,7 +732,8 @@
         window.__introK = 0;
         root.classList.add('intro-hold');
         var noise = document.getElementById('boilNoise'), seed = 1;
-        var boil = setInterval(function () { seed = seed % 40 + 1; noise.setAttribute('seed', seed); }, 120);
+        var boil = setInterval(function () { seed = seed % 40 + 1; noise.setAttribute('seed', seed); }, 140);
+        var disp = document.getElementById('boilDisp'), BOIL = 2.5;
         var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r); });
         var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
         var hold = new Promise(function (r) { setTimeout(r, 900); });
@@ -742,18 +743,23 @@
         function run() {
           if (running) return;
           running = true;
-          root.classList.remove('intro-hold');
-          clearInterval(boil);
           var g = document.querySelector('.hero__grain').getBoundingClientRect();
           var W = innerWidth, H = innerHeight, D = 1300, t0 = performance.now(), shown = false;
           function frame(now) {
             var t = clamp01((now - t0) / D), e = ease(t);
             window.__introK = e;
+            // ease the torn edge down to nothing over the first part of the shrink
+            if (boil) {
+              var amp = BOIL * (1 - clamp01(t / 0.7));
+              disp.setAttribute('scale', amp.toFixed(2));
+              if (amp <= 0) { clearInterval(boil); boil = null; root.classList.remove('intro-hold'); }
+            }
             loader.style.clipPath = 'inset(' + (g.top * e).toFixed(1) + 'px ' + ((W - g.right) * e).toFixed(1) + 'px ' + ((H - g.bottom) * e).toFixed(1) + 'px ' + (g.left * e).toFixed(1) + 'px round ' + (28 * e).toFixed(1) + 'px)';
             update();
             if (!shown && t > 0.7) { shown = true; root.classList.remove('is-loading'); }
             if (t < 1) { requestAnimationFrame(frame); return; }
             window.__introK = 1;
+            if (boil) { clearInterval(boil); root.classList.remove('intro-hold'); }
             loader.style.opacity = '0';
             setTimeout(function () { loader.remove(); }, 400);
             request();
