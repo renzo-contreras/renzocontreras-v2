@@ -37,6 +37,8 @@
       --gutter: 2.604vw;      /* Figma: 50px of 1920 */
       --ring: 12px;           /* white frame that carries the rough edge */
       --inset: 6px;           /* card sits under the frame */
+      --r-grain: 28px;
+      --r-ring: 30px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -188,16 +190,23 @@
     }
 
     /* LOADER: dark screen with the logo, then it shrinks into the cover card */
+    /* The opening screen is built like the cover card (grain card + torn white frame). It starts full screen with
+       no frame and no displacement, and both grow in while it shrinks, so it is the same element all along. */
     .loader {
       position: fixed;
       inset: 0;
       z-index: 11;
       pointer-events: none;
+      --e: 0;
+    }
+    .loader__fill {
+      position: absolute;
+      inset: calc(var(--inset) * var(--e));
+      border-radius: calc(var(--r-grain) * var(--e));
       overflow: hidden;
       background: var(--card);
     }
-    /* same animated grain as the cover card, so the colour matches when it shrinks into it */
-    .loader::before {
+    .loader__fill::before {
       content: "";
       position: absolute;
       inset: -100%;
@@ -207,7 +216,13 @@
       mix-blend-mode: screen;
       animation: grain 0.9s steps(1) infinite;
     }
-    .loader { transition: opacity 0.35s ease; }
+    .loader__ring {
+      position: absolute;
+      inset: 0;
+      border: calc(var(--ring) * var(--e)) solid var(--white);
+      border-radius: calc(var(--r-ring) * var(--e));
+      filter: url(#rough-edge-intro);
+    }
     /* reveal: nav drops in from the top, tagline and title rise from below */
     .nav, .hero__tagline, .hero__title {
       transition: opacity 0.8s ease-out, translate 1s cubic-bezier(0.22, 1, 0.36, 1);  /* done well before the logo arrives */
@@ -215,8 +230,7 @@
     /* hero text sits above the dark opening screen so it can appear while the screen is still shrinking;
        the card itself and its torn ring only show once the screen has become the card */
     .hero { z-index: 12; }
-    .hero__grain, .hero__ring { transition: opacity 0.35s ease; }
-    html.is-loading .hero__grain, html.is-loading .hero__ring { opacity: 0; transition: none; }
+    html.is-loading .hero__grain, html.is-loading .hero__ring { opacity: 0; }
     html.intro-run .nav, html.intro-run .hero__tagline, html.intro-run .hero__title { transition: none !important; }
     html.intro-hide .nav { opacity: 0; translate: 0 -28px; transition: none; }
     html.intro-hide .hero__tagline { opacity: 0; translate: 0 28px; transition: none; }
@@ -477,6 +491,8 @@
         --gutter: 12px;
         --ring: 9px;
         --inset: 4px;
+        --r-grain: 20px;
+        --r-ring: 22px;
       }
 
       .nav { padding: 0 24px; justify-content: flex-end; font-size: 18px; height: 56px; }
@@ -517,7 +533,7 @@
   <noscript><style>.loader{display:none}html.is-loading,html.is-loading body{overflow:auto}html.intro-hide .nav,html.intro-hide .hero__tagline,html.intro-hide .hero__title{opacity:1;translate:none}</style></noscript>
 </head>
 <body>
-  <div class="loader" id="loader" aria-hidden="true"></div>
+  <div class="loader" id="loader" aria-hidden="true"><div class="loader__fill"></div><div class="loader__ring"></div></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="rough-edge" x="-2%" y="-2%" width="104%" height="104%">
@@ -528,6 +544,10 @@
     <filter id="boil" x="-15%" y="-15%" width="130%" height="130%">
       <feTurbulence id="boilNoise" type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="1" result="warp"/>
       <feDisplacementMap id="boilDisp" in="SourceGraphic" in2="warp" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rough-edge-intro" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
+      <feDisplacementMap id="introDisp" in="SourceGraphic" in2="warp" scale="0" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <filter id="rough-edge-nav" x="-5%" y="-50%" width="110%" height="200%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
@@ -762,14 +782,15 @@
         function run() {
           if (running) return;
           running = true;
-          var g = document.querySelector('.hero__grain').getBoundingClientRect();
+          var g = document.querySelector('.hero').getBoundingClientRect();
+          var introDisp = document.getElementById('introDisp');
           var W = innerWidth, H = innerHeight, D = 1300, t0 = performance.now();
           // nav, tagline and title ride the same progress value as the logo and the shrinking screen,
           // so all of them arrive at exactly the same moment
           var rise = [
-            [document.querySelector('.nav'), -28],
-            [document.querySelector('.hero__tagline'), 28],
-            [document.querySelector('.hero__title'), 60]
+            [document.querySelector('.nav'), -28, false],
+            [document.querySelector('.hero__tagline'), 28, true],
+            [document.querySelector('.hero__title'), 60, true]
           ];
           root.classList.add('intro-run');
           function frame(now) {
@@ -781,20 +802,23 @@
               disp.setAttribute('scale', amp.toFixed(2));
               if (amp <= 0) { clearInterval(boil); boil = null; root.classList.remove('intro-hold'); }
             }
-            loader.style.clipPath = 'inset(' + (g.top * e).toFixed(1) + 'px ' + ((W - g.right) * e).toFixed(1) + 'px ' + ((H - g.bottom) * e).toFixed(1) + 'px ' + (g.left * e).toFixed(1) + 'px round ' + (28 * e).toFixed(1) + 'px)';
+            loader.style.inset = (g.top * e).toFixed(1) + 'px ' + ((W - g.right) * e).toFixed(1) + 'px ' + ((H - g.bottom) * e).toFixed(1) + 'px ' + (g.left * e).toFixed(1) + 'px';
+            loader.style.setProperty('--e', e.toFixed(4));
+            introDisp.setAttribute('scale', (5 * e).toFixed(2));
             update();
             root.classList.remove('intro-hide');
+            var eLate = ease(clamp01((t - 0.28) / 0.72));   // tagline and title start later but still land with the logo
             for (var q = 0; q < rise.length; q++) {
-              rise[q][0].style.opacity = e.toFixed(3);
-              rise[q][0].style.translate = '0 ' + (rise[q][1] * (1 - e)).toFixed(1) + 'px';
+              var ee = rise[q][2] ? eLate : e;
+              rise[q][0].style.opacity = ee.toFixed(3);
+              rise[q][0].style.translate = '0 ' + (rise[q][1] * (1 - ee)).toFixed(1) + 'px';
             }
             if (t < 1) { requestAnimationFrame(frame); return; }
             window.__introK = 1;
             for (var q2 = 0; q2 < rise.length; q2++) { rise[q2][0].style.opacity = ''; rise[q2][0].style.translate = ''; }
             root.classList.remove('is-loading', 'intro-run');
             if (boil) { clearInterval(boil); root.classList.remove('intro-hold'); }
-            loader.style.opacity = '0';
-            setTimeout(function () { loader.remove(); }, 400);
+            loader.remove();
             request();
           }
           requestAnimationFrame(frame);
