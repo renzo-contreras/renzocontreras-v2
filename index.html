@@ -187,8 +187,36 @@
       filter: url(#rough-edge);
     }
 
+    /* INTRO */
+    .intro {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 140px 24px 0;
+      text-align: center;
+    }
+    .intro__title {
+      margin: 0;
+      font-weight: 300;
+      font-size: clamp(32px, 3.2vw, 52px);
+      line-height: 1.1;
+      filter: url(#printed-ink-fine);
+    }
+    .intro__title span { display: block; color: rgba(0, 0, 0, 0.45); }
+    .intro__art { display: block; width: clamp(110px, 9vw, 150px); height: auto; margin: 64px auto 72px; filter: url(#rough-edge); }
+    .intro__text p {
+      margin: 0 0 1.6em;
+      font-size: clamp(20px, 1.7vw, 28px);
+      line-height: 1.32;
+      text-wrap: balance;
+    }
+    .intro__mark { margin: 0; font-size: 28px; letter-spacing: 0.3em; padding-left: 0.3em; }
+    @media (max-width: 768px) {
+      .intro { padding-top: 88px; }
+      .intro__art { margin: 44px auto 48px; }
+    }
+
     /* FEATURED WORK */
-    .work { --edge: 9px; margin-top: 96px; padding-bottom: 96px; }  /* visible edge of a tile sits this far inside the grid */
+    .work { --edge: 9px; margin-top: 120px; padding-bottom: 96px; }  /* visible edge of a tile sits this far inside the grid */
     .work__head {
       display: flex;
       justify-content: space-between;
@@ -512,6 +540,22 @@
         <img src="assets/renzo-contreras-title.svg" alt="Renzo Contreras">
         <span class="hero__title-text" aria-hidden="true">Renzo Contreras</span>
       </h1>
+    </section>
+
+    <section class="intro">
+      <h2 class="intro__title">Let us imagine<span>what could be made by hand</span></h2>
+      <!-- mock illustration, replace with the real one -->
+      <svg class="intro__art" viewBox="0 0 120 150" aria-hidden="true">
+        <path d="M62 148c-2-30 2-52 14-70" fill="none" stroke="#161616" stroke-width="5" stroke-linecap="round"/>
+        <path d="M60 18c20-10 46 6 44 30-2 22-24 36-44 28-22-8-30-44 0-58z" fill="#161616"/>
+        <path d="M70 108c6-22 26-34 48-32-2 22-20 38-48 32z" fill="#161616"/>
+        <path d="M22 40c-12 4-18 16-12 28 10-2 18-12 12-28z" fill="#161616"/>
+      </svg>
+      <div class="intro__text">
+        <p>Mock text goes here. The pieces we remember have a way of making us look twice. They turn scraps of paper, tape and ink into something that hums like a song.</p>
+        <p>Through collage, animation and sound, each project is built slowly and by hand, keeping the dust, grain and torn edges that show the work was touched by a person.</p>
+      </div>
+      <p class="intro__mark">***</p>
     </section>
 
     <section class="work" id="work">
