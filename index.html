@@ -210,8 +210,13 @@
     .loader { transition: opacity 0.35s ease; }
     /* reveal: nav drops in from the top, tagline and title rise from below */
     .nav, .hero__tagline, .hero__title {
-      transition: opacity 1.3s cubic-bezier(0.65, 0, 0.35, 1), translate 1.3s cubic-bezier(0.65, 0, 0.35, 1);  /* same length and curve as the shrink, so everything lands together */
+      transition: opacity 0.8s ease-out, translate 1s cubic-bezier(0.22, 1, 0.36, 1);  /* done well before the logo arrives */
     }
+    /* hero text sits above the dark opening screen so it can appear while the screen is still shrinking;
+       the card itself and its torn ring only show once the screen has become the card */
+    .hero { z-index: 12; }
+    .hero__grain, .hero__ring { transition: opacity 0.35s ease; }
+    html.is-loading .hero__grain, html.is-loading .hero__ring { opacity: 0; transition: none; }
     html.intro-hide .nav { opacity: 0; translate: 0 -28px; transition: none; }
     html.intro-hide .hero__tagline { opacity: 0; translate: 0 28px; transition: none; }
     html.intro-hide .hero__title { opacity: 0; translate: 0 60px; transition: none; }
@@ -769,7 +774,7 @@
             }
             loader.style.clipPath = 'inset(' + (g.top * e).toFixed(1) + 'px ' + ((W - g.right) * e).toFixed(1) + 'px ' + ((H - g.bottom) * e).toFixed(1) + 'px ' + (g.left * e).toFixed(1) + 'px round ' + (28 * e).toFixed(1) + 'px)';
             update();
-            if (!shown) { shown = true; root.classList.remove('intro-hide'); }
+            if (!shown && t > 0.2) { shown = true; root.classList.remove('intro-hide'); }
             if (t < 1) { requestAnimationFrame(frame); return; }
             window.__introK = 1;
             root.classList.remove('is-loading');
