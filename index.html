@@ -46,15 +46,17 @@
     /* NAV: glass container */
     .nav {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 2 * var(--gutter));   /* same width as the card */
       z-index: 10;
-      height: var(--nav-h);
+      height: 64px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      padding: 16px 4.427vw 8px;   /* Figma: 85px of 1920 */
+      padding: 0 clamp(28px, 4.427vw, 85px);
+      border-radius: 999px;
       font-size: clamp(18px, 1.354vw, 26px);
       line-height: 49px;
       white-space: nowrap;
@@ -62,7 +64,11 @@
       background: rgba(255, 255, 255, 0.55);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    /* On scroll the pill closes in to 40% of the screen; links come closer */
+    .nav.is-scrolled { width: max(40vw, 440px); }
     .nav a:hover { text-decoration: underline; }
     .nav a, .nav__menu-btn, .menu a { filter: url(#printed-ink-fine); }
 
@@ -179,6 +185,7 @@
     .hero__title.is-fallback .hero__title-text { display: block; }
 
     @media (prefers-reduced-motion: reduce) {
+      .nav { transition: none; }
       .hero__grain::before { animation: none; }
     }
 
@@ -210,7 +217,8 @@
         --inset: 4px;
       }
 
-      .nav { padding: 8px 24px; justify-content: flex-end; font-size: 24px; }
+      .nav { padding: 0 24px; justify-content: flex-end; font-size: 24px; height: 56px; }
+      .nav.is-scrolled { width: max(40vw, 150px); justify-content: center; padding: 0; }
       .nav > a { display: none; }
       .nav__menu-btn { display: block; line-height: 49px; }
 
@@ -298,6 +306,12 @@
       menu.addEventListener('click', function (e) {
         if (e.target.tagName === 'A') setOpen(false);
       });
+
+      // Menu pill narrows once the page is scrolled
+      var nav = document.querySelector('.nav');
+      function onScroll() { nav.classList.toggle('is-scrolled', window.scrollY > 24); }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
 
       // Show the text fallback if the title SVG is missing
       var title = document.getElementById('heroTitle');
