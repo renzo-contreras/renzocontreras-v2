@@ -268,15 +268,30 @@
       .intro__art { margin: 32px auto 36px; }
     }
 
+    /* dividers: thin lines with the same hand-torn displacement as the cards */
+    .work__head::after, .footer::before, .footer__row + .footer__row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: rgba(0, 0, 0, 0.35);
+      filter: url(#rough-rule);
+      pointer-events: none;
+    }
+    .work__head::after { bottom: 0; }
+    .footer::before { top: 0; filter: url(#rough-rule-2); }
+    .footer__row + .footer__row::before { top: 0; filter: url(#rough-rule-3); }
+
     /* FOOTER */
-    .footer { border-top: 1px solid rgba(0, 0, 0, 0.25); padding-top: 0; }
+    .footer { position: relative; }
     .footer__row {
       display: flex;
       justify-content: space-between;
       gap: 24px;
       padding: 40px calc(var(--gutter) + var(--edge, 9px));
     }
-    .footer__row + .footer__row { border-top: 1px solid rgba(0, 0, 0, 0.25); }
+    .footer__row { position: relative; }
     .footer__label { font-size: clamp(14px, 1vw, 17px); margin: 0 0 18px; filter: url(#printed-ink-fine); }
     .footer__big { margin: 0; font-size: clamp(36px, 5vw, 84px); line-height: 1; font-weight: 300; letter-spacing: -0.01em; }
     .footer__col--right { text-align: right; }
@@ -310,7 +325,7 @@
       justify-content: space-between;
       align-items: baseline;
       padding: 0 calc(var(--gutter) + var(--edge)) 20px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+      position: relative;
       font-size: clamp(22px, 1.9vw, 32px);
     }
     .work__head h2 { font: inherit; font-weight: 300; margin: 0; filter: url(#printed-ink-fine); }
@@ -583,6 +598,18 @@
     <filter id="rough-edge-intro" x="-2%" y="-2%" width="104%" height="104%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
       <feDisplacementMap id="introDisp" in="SourceGraphic" in2="warp" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rough-rule" x="-1%" y="-3000%" width="102%" height="6100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.2" numOctaves="2" seed="3" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rough-rule-2" x="-1%" y="-3000%" width="102%" height="6100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.2" numOctaves="2" seed="11" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rough-rule-3" x="-1%" y="-3000%" width="102%" height="6100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.2" numOctaves="2" seed="19" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="3" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <filter id="rough-edge-nav" x="-5%" y="-50%" width="110%" height="200%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
