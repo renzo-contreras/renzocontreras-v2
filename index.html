@@ -75,7 +75,15 @@
       backdrop-filter: blur(18px) saturate(180%);
       filter: url(#rough-edge-nav);
     }
-    .nav a:hover { text-decoration: underline; }
+    /* Soft hover: the underline draws itself in from the left */
+    .nav a {
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat;
+      background-size: 0 1px;
+      background-position: 0 calc(50% + 0.6em);
+      transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .nav a:hover { background-size: 100% 1px; }
     .nav a, .nav__menu-btn, .menu a { filter: url(#printed-ink-fine); }
 
     .nav__menu-btn {
