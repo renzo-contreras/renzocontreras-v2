@@ -151,6 +151,7 @@
       font-size: clamp(24px, 1.823vw, 35px);
       line-height: 1.4;
       width: min(603px, 90%);
+      filter: url(#printed-ink);
     }
 
     /* Name: Figma exports this as an SVG; text fallback until it is added */
@@ -237,6 +238,12 @@
     <filter id="rough-edge" x="-2%" y="-2%" width="104%" height="104%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="warp"/>
       <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Printed ink: fine, frozen noise nudges the edges of the lettering.
+         Small type: baseFrequency 0.3, scale 1.4. Larger type (used here): 0.12, scale 3.5 -->
+    <filter id="printed-ink" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="4" result="ink"/>
+      <feDisplacementMap in="SourceGraphic" in2="ink" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </svg>
 
