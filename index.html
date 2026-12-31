@@ -173,7 +173,7 @@
     /* Gap that opens in the middle of the pill for the docked logo */
     .nav__spacer {
       flex: none;
-      width: calc(46px * var(--dock, 0));
+      width: calc(38px * var(--dock, 0));
     }
 
     .hero__tagline {
@@ -340,7 +340,7 @@
       // Menu pill narrows once the page is scrolled
       var nav = document.querySelector('.nav');
       var RANGE = 320;   // px of scrolling it takes to reach the narrow width
-      var DOCK_H = 34;   // logo height once it sits in the pill
+      var DOCK_H = 26;   // logo height once it sits in the pill
       var logo = document.getElementById('siteLogo');
       var slot = document.getElementById('logoSlot');
       var spacer = document.querySelector('.nav__spacer');
