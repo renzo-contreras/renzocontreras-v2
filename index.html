@@ -148,13 +148,32 @@
       background: var(--card);
     }
 
-    .hero__logo {
+    /* Empty placeholder that holds the logo's place in the hero */
+    .hero__logo-slot {
       position: relative;
       z-index: 1;
       width: 87px;
       height: 83px;
-      display: block;
       margin-bottom: 40px;
+    }
+
+    /* The real logo: follows the slot while scrolling, then docks into the menu pill */
+    .site-logo {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 12;
+      display: block;
+      pointer-events: none;
+      transform-origin: center;
+      will-change: transform, filter;
+      opacity: 0;
+    }
+
+    /* Gap that opens in the middle of the pill for the docked logo */
+    .nav__spacer {
+      flex: none;
+      width: calc(46px * var(--dock, 0));
     }
 
     .hero__tagline {
@@ -222,8 +241,7 @@
       }
 
       .nav { padding: 0 24px; justify-content: flex-end; font-size: 24px; height: 56px; }
-      .nav { --narrow: max(40vw, 150px); }
-      .nav.is-narrow { justify-content: center; padding: 0; }
+      .nav { --narrow: max(40vw, 190px); }
       .nav > a { display: none; }
       .nav__menu-btn { display: block; line-height: 49px; }
 
@@ -238,7 +256,8 @@
       }
       .hero__grain { border-radius: 20px; }
       .hero__ring { border-radius: 22px; }
-      .hero__logo { width: 57px; height: 55px; margin-bottom: 60px; }
+      .hero__logo-slot { width: 57px; height: 55px; margin-bottom: 60px; }
+      .nav__spacer { display: none; }
       .hero__tagline { font-size: 22px; line-height: 1.2; width: 100%; white-space: nowrap; }
 
       .hero__title { left: 18px; width: calc(100% - 36px); bottom: calc(7px - 0.3vw); }
@@ -269,6 +288,7 @@
   <header class="nav">
     <a href="#">Home</a>
     <a href="#work">Work</a>
+    <span class="nav__spacer" aria-hidden="true"></span>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
     <button class="nav__menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
@@ -286,7 +306,7 @@
     <section class="hero">
       <div class="hero__grain" aria-hidden="true"></div>
       <div class="hero__ring" aria-hidden="true"></div>
-      <img class="hero__logo" src="assets/rc-logo.svg" alt="RC logo">
+      <div class="hero__logo-slot" id="logoSlot"></div>
       <p class="hero__tagline">Chilean mixed-media artist<br>based in Denver, Colorado</p>
       <h1 class="hero__title" id="heroTitle">
         <img src="assets/renzo-contreras-title.svg" alt="Renzo Contreras">
@@ -297,6 +317,8 @@
     <!-- TEMP: placeholder block so the menu can be tested while scrolling. Delete this section when real content exists. -->
     <section class="temp-block" aria-hidden="true"></section>
   </main>
+
+  <img class="site-logo" id="siteLogo" src="assets/rc-logo.svg" alt="RC logo">
 
   <script>
     (function () {
@@ -318,16 +340,62 @@
       // Menu pill narrows once the page is scrolled
       var nav = document.querySelector('.nav');
       var RANGE = 320;   // px of scrolling it takes to reach the narrow width
+      var DOCK_H = 34;   // logo height once it sits in the pill
+      var logo = document.getElementById('siteLogo');
+      var slot = document.getElementById('logoSlot');
+      var spacer = document.querySelector('.nav__spacer');
+      var mobile = window.matchMedia('(max-width: 768px)');
       var ticking = false;
+
+      function clamp01(v) { return Math.min(Math.max(v, 0), 1); }
+      function smooth(t) { return t * t * (3 - 2 * t); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
       function update() {
-        var p = Math.min(Math.max(window.scrollY / RANGE, 0), 1);
-        nav.style.setProperty('--p', p.toFixed(3));
-        nav.classList.toggle('is-narrow', p > 0.6);
         ticking = false;
+        var sy = window.scrollY;
+
+        // 1) pill width follows the scroll
+        nav.style.setProperty('--p', clamp01(sy / RANGE).toFixed(3));
+
+        // 2) logo travels up from its slot and docks in the pill
+        var s = slot.getBoundingClientRect();
+        var n0 = nav.getBoundingClientRect();
+        var dockY = n0.top + n0.height / 2;
+        var slotX = s.left + s.width / 2;
+        var slotY = s.top + s.height / 2;
+        var dist = (slotY + sy) - dockY;               // scroll distance until it reaches the pill
+        var t = dist > 0 ? clamp01(sy / dist) : 1;
+        var e = smooth(t);
+
+        // open a gap in the pill for the logo (desktop)
+        nav.style.setProperty('--dock', smooth(clamp01((t - 0.45) / 0.55)).toFixed(3));
+
+        var n = nav.getBoundingClientRect();
+        var dockX;
+        if (mobile.matches) {
+          dockX = n.left + 22 + (DOCK_H * s.width / s.height) / 2;
+        } else {
+          var sp = spacer.getBoundingClientRect();
+          dockX = sp.left + sp.width / 2;
+        }
+
+        var x = lerp(slotX, dockX, e);
+        var y = Math.max(slotY, n.top + n.height / 2);
+        var sc = lerp(1, DOCK_H / s.height, e);
+        var ink = clamp01((t - 0.5) / 0.4);            // white to black on the way in
+
+        logo.style.width = s.width + 'px';
+        logo.style.height = s.height + 'px';
+        logo.style.transform = 'translate(' + (x - s.width / 2) + 'px,' + (y - s.height / 2) + 'px) scale(' + sc.toFixed(3) + ')';
+        logo.style.filter = 'invert(' + ink.toFixed(3) + ')';
+        logo.style.opacity = '1';
       }
-      window.addEventListener('scroll', function () {
-        if (!ticking) { ticking = true; requestAnimationFrame(update); }
-      }, { passive: true });
+      function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+      window.addEventListener('scroll', request, { passive: true });
+      window.addEventListener('resize', request);
+      window.addEventListener('load', request);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(request);
       update();
 
       // Show the text fallback if the title SVG is missing
