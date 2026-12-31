@@ -204,6 +204,19 @@
     html.is-loading .hero__title { opacity: 0; transition: none; }
     html.is-loading, html.is-loading body { overflow: hidden; }
 
+    /* stop-motion jiggle while the page is still loading */
+    .logo-jig { transform-box: fill-box; transform-origin: center; }
+    html.intro-hold .logo-jig { animation: jig 0.7s steps(1, end) infinite; }
+    @keyframes jig {
+      0%   { transform: rotate(-4deg) translate(0, 0); }
+      14%  { transform: rotate(3deg) translate(1px, -1px); }
+      28%  { transform: rotate(-2deg) translate(-1px, 1px); }
+      42%  { transform: rotate(4deg) translate(0, -1px); }
+      57%  { transform: rotate(-3deg) translate(1px, 0); }
+      71%  { transform: rotate(2deg) translate(-1px, -1px); }
+      85%  { transform: rotate(-4deg) translate(0, 1px); }
+    }
+
     /* INTRO */
     .intro {
       max-width: 560px;
@@ -597,7 +610,7 @@
     </section>
   </main>
 
-  <div class="logo-rail" aria-hidden="false"><svg class="site-logo" id="siteLogo" viewBox="0 0 57 55" role="img" aria-label="RC logo"><path fill="currentColor" d="M28.1025 34.4569L28.3519 39.4337L33.7397 45.5397L42.1563 44.5451L46.5092 41.3055L51.0836 33.0937L57.001 39.2325C57.0227 39.4491 51.1595 50.4409 51.1595 50.4409L40.6089 55L26.8344 53.0526L19.1264 43.4495L18.4431 34.0929L11.1807 33.91L11.2792 40.411L10.9484 51.4565L7.35834 51.8833L0.00195312 51.6412L0.370721 45.3977L0.658144 39.8104L0.830778 34.0438L1.18057 27.065L1.10916 20.5067L1.20135 11.3449L1.46618 2.00381L22.0937 0L36.454 0.914543L48.3305 5.95682L53.2917 17.2407L51.1704 27.0905L41.8309 33.232L33.0257 34.456H28.1025V34.4569ZM30.0891 26.9112L38.7787 26.1614L43.3675 22.4168L43.7046 15.7047L36.7061 9.20731L23.7477 8.15445L11.3967 9.18729L11.4717 16.3135L11.0795 20.9881L10.9448 26.186L19.8251 26.6255L25.2716 18.8378L31.688 15.4799C31.688 15.4799 37.6452 15.4681 37.7221 15.5454L41.4676 19.5958L39.2333 22.1683L33.5183 22.142L30.0864 26.9131L30.0891 26.9112Z"/></svg></div>
+  <div class="logo-rail" aria-hidden="false"><svg class="site-logo" id="siteLogo" viewBox="0 0 57 55" role="img" aria-label="RC logo"><g class="logo-jig"><path fill="currentColor" d="M28.1025 34.4569L28.3519 39.4337L33.7397 45.5397L42.1563 44.5451L46.5092 41.3055L51.0836 33.0937L57.001 39.2325C57.0227 39.4491 51.1595 50.4409 51.1595 50.4409L40.6089 55L26.8344 53.0526L19.1264 43.4495L18.4431 34.0929L11.1807 33.91L11.2792 40.411L10.9484 51.4565L7.35834 51.8833L0.00195312 51.6412L0.370721 45.3977L0.658144 39.8104L0.830778 34.0438L1.18057 27.065L1.10916 20.5067L1.20135 11.3449L1.46618 2.00381L22.0937 0L36.454 0.914543L48.3305 5.95682L53.2917 17.2407L51.1704 27.0905L41.8309 33.232L33.0257 34.456H28.1025V34.4569ZM30.0891 26.9112L38.7787 26.1614L43.3675 22.4168L43.7046 15.7047L36.7061 9.20731L23.7477 8.15445L11.3967 9.18729L11.4717 16.3135L11.0795 20.9881L10.9448 26.186L19.8251 26.6255L25.2716 18.8378L31.688 15.4799C31.688 15.4799 37.6452 15.4681 37.7221 15.5454L41.4676 19.5958L39.2333 22.1683L33.5183 22.142L30.0864 26.9131L30.0891 26.9112Z"/></g></svg></div>
 
   <script>
     (function () {
@@ -723,6 +736,7 @@
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         window.scrollTo(0, 0);
         window.__introK = 0;
+        root.classList.add('intro-hold');
         var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r); });
         var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
         var hold = new Promise(function (r) { setTimeout(r, 900); });
@@ -732,6 +746,7 @@
         function run() {
           if (running) return;
           running = true;
+          root.classList.remove('intro-hold');
           var g = document.querySelector('.hero__grain').getBoundingClientRect();
           var W = innerWidth, H = innerHeight, D = 1300, t0 = performance.now(), shown = false;
           function frame(now) {
