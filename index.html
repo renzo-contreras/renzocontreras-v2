@@ -252,8 +252,8 @@
       flex-direction: column;
       align-items: flex-end;
       padding: 24px;
-      font-size: 30px;
-      line-height: 49px;
+      font-size: 24px;
+      line-height: 44px;
       gap: 8px;
     }
     .menu.is-open { display: flex; }
@@ -268,8 +268,8 @@
         --inset: 4px;
       }
 
-      .nav { padding: 0 24px; justify-content: flex-end; font-size: 24px; height: 56px; }
-      .nav { --narrow: max(40vw, 190px); }
+      .nav { padding: 0 24px; justify-content: flex-end; font-size: 18px; height: 56px; }
+      .nav { --narrow: calc(100% - 2 * var(--gutter)); }   /* mobile pill keeps its width so Menu and the logo stay put */
       .nav > a { display: none; }
       .nav__menu-btn { display: block; line-height: 49px; }
 
@@ -408,7 +408,7 @@
         var n = nav.getBoundingClientRect();
         var dockX;
         if (mobile.matches) {
-          dockX = n.left + 22 + (DOCK_H * s.width / s.height) / 2;
+          dockX = s.left + (DOCK_H * s.width / s.height) / 2;   // same left edge as in the hero
         } else {
           var sp = spacer.getBoundingClientRect();
           dockX = sp.left + sp.width / 2;
